@@ -1,0 +1,3 @@
+# Dependencies for running the tests
+-r requirements.txt
+pytest>=8.0
