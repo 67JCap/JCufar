@@ -1,4 +1,4 @@
-JCufar is a lightweight background monitor for new listings on kufar.by built for Windows (and Linux) with private Telegram delivery.
+JCufar is a lightweight background monitor for new listings on kufar.by built for Windows (and Linux) with private Telegram delivery. (Already live and running on Telegram as JCufar.)
 
 ★ Region-aware search: Supports Belarusian cities, oblasts, multi-region rules, and country-wide searches in rules.yaml.
 
