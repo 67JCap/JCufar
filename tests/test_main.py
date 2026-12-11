@@ -35,6 +35,8 @@ def offline(monkeypatch):
     return OfflineSource
 
 
+SAMPLE_RULES = """rules:\n  - id: iphone13\n    name: "iPhone 13"\n    query: "iphone13"\n    max_price_byn: 1000\n    enabled: true\n"""
+
 def run(argv, capsys):
     code = cli.main(argv)
     return code, capsys.readouterr().out
@@ -44,10 +46,8 @@ def test_template_is_valid_and_loads_cleanly(tmp_path):
     path = tmp_path / "rules.yaml"
     path.write_text(cli.RULES_TEMPLATE, encoding="utf-8-sig")
     rules, problems = load_rules(path)
-    assert problems == [] and [r.id for r in rules] == ["iphone13", "rtx3060"]
-    for rule in rules:
-        assert normalize_search_url(rule.search_url) == (rule.search_url, [])
-        assert rule.interval_minutes >= 5 and rule.enabled
+    assert rules == []
+    assert not any(p.is_error for p in problems)
 
 
 def test_setup_creates_folders_and_rules_without_overwriting(project, capsys):
@@ -64,9 +64,9 @@ def test_setup_creates_folders_and_rules_without_overwriting(project, capsys):
 
 
 def test_rules_validate(project, capsys):
-    run(["setup"], capsys)
+    (project / "rules.yaml").write_text(SAMPLE_RULES, encoding="utf-8")
     code, out = run(["rules", "validate"], capsys)
-    assert code == 0 and "Правил загружено: 2" in out and "iphone13" in out
+    assert code == 0 and "Правил загружено: 1" in out and "iphone13" in out
     (project / "rules.yaml").write_text("rules:\n  - id: bad\n    name: x\n", encoding="utf-8")
     code, out = run(["rules", "validate"], capsys)
     assert code == 1 and "Ошибка [bad]" in out
@@ -100,7 +100,7 @@ def test_status_and_stop_when_nothing_runs(project, capsys):
 
 
 def test_parse_saved_page(project, capsys):
-    run(["setup"], capsys)
+    (project / "rules.yaml").write_text(SAMPLE_RULES, encoding="utf-8")
     page = project / "saved.htm"
     page.write_text(fixture_html(), encoding="utf-8")
     code, out = run(["parse", str(page)], capsys)
@@ -123,7 +123,7 @@ def test_parse_reports_bad_input(project, capsys):
 
 
 def test_run_dry_run_end_to_end(project, capsys, offline):
-    run(["setup"], capsys)
+    (project / "rules.yaml").write_text(SAMPLE_RULES, encoding="utf-8")
     code, out = run(["run", "--dry-run"], capsys)
     assert code == 0, out
     assert "ПРОБНЫЙ ЗАПУСК" in out and "«iPhone 13»" in out and "https://www.kufar.by/item/" in out
@@ -131,14 +131,14 @@ def test_run_dry_run_end_to_end(project, capsys, offline):
 
 
 def test_run_dry_run_shows_source_errors(project, capsys, offline):
-    run(["setup"], capsys)
+    (project / "rules.yaml").write_text(SAMPLE_RULES, encoding="utf-8")
     offline.pages = SourceError("Куфар отказал в доступе (HTTP 403)")
     code, out = run(["run", "--dry-run"], capsys)
     assert code == 1 and "ОШИБКА: Куфар отказал" in out
 
 
 def test_run_once_creates_the_database_log_and_output_file(project, capsys, offline):
-    run(["setup"], capsys)
+    (project / "rules.yaml").write_text(SAMPLE_RULES, encoding="utf-8")
     code, out = run(["run", "--once"], capsys)
     assert code == 0, out
     assert (project / "data" / "jcufar.db").exists()

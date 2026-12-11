@@ -57,7 +57,7 @@ def test_full_rule_is_loaded_with_all_fields(tmp_path):
     # the second rule uses the query shorthand and defaults
     assert second.search_url == "https://www.kufar.by/l?query=rtx+3060"
     assert second.enabled is False
-    assert second.interval_minutes == 10
+    assert second.interval_minutes == 5
     assert second.name == "test-2"
 
 

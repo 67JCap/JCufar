@@ -191,14 +191,16 @@ class Monitor:
         self._db = Database(self.db_path)
         try:
             self._load_rules(initial=True)
+            self._init_telegram_runtime()
             enabled = [r for r in self._rules if r.enabled]
             if not enabled:
-                log.error(
-                    "Нет ни одного включённого правила. Откройте rules.yaml, добавьте правило "
-                    "(пример внутри файла) и запустите снова."
-                )
-                return EXIT_CONFIG
-            self._init_telegram_runtime()
+                if once or self._tg_bot is None:
+                    log.error(
+                        "Нет ни одного включённого правила. Откройте rules.yaml, добавьте правило "
+                        "(пример внутри файла) и запустите снова."
+                    )
+                    return EXIT_CONFIG
+                log.info("Правил пока нет — жду команды в Telegram-боте (/menu) или правки rules.yaml.")
             self._prune_if_needed(force=True)
             self._export()
             self._flush_notifications()

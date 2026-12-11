@@ -45,7 +45,7 @@ class Rule:
     exclude_words: tuple[str, ...] = ()
     include_without_price: bool = True
     enabled: bool = True
-    interval_minutes: int = 10
+    interval_minutes: int = 5
     include_existing_on_first_scan: bool = False
     region: str | None = None                # configured monitoring region display name
     source_rule_id: str | None = None        # parent YAML rule ID when expanded across regions

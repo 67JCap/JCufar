@@ -248,7 +248,7 @@ def _menu_add_rule(
 ) -> None:
     out_fn("")
     out_fn("--- Новое правило поиска ---")
-    query = ask("Что искать (например, iPhone 13 или RTX 3060): ")
+    query = ask("Что искать: ")
     if not query:
         out_fn("Отменено: пустой запрос.")
         return
@@ -279,8 +279,8 @@ def _menu_add_rule(
     max_price = ask("Максимальная цена в BYN (Enter = без ограничения): ")
     min_price = ask("Минимальная цена в BYN (Enter = без ограничения): ")
     req_raw = ask("Обязательные слова через запятую (Enter = не задавать): ")
-    exc_raw = ask("Слова-исключения через запятую (например: чехол*, стекл*): ")
-    interval_raw = ask("Интервал проверки в минутах (минимум 5) [10]: ")
+    exc_raw = ask("Слова-исключения через запятую (Enter = не задавать): ")
+    interval_raw = ask("Интервал проверки в минутах (минимум 5) [5]: ")
 
     entries = _load_yaml_entries(rules_path)
     existing_ids = {str(e.get("id", "")).strip() for e in entries}
@@ -311,12 +311,12 @@ def _menu_add_rule(
     if exc_raw:
         entry["exclude_words"] = _split_csv(exc_raw)
 
-    interval = 10
+    interval = 5
     if interval_raw:
         try:
             interval = max(5, int(interval_raw))
         except ValueError:
-            interval = 10
+            interval = 5
     entry["interval_minutes"] = interval
     entry["enabled"] = True
 

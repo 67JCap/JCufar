@@ -213,6 +213,7 @@ class TelegramNotifier:
         self.config = config
         self.timeout = timeout
         self._transport = transport
+        self._bot_username: str | None = None
 
     def send_listing(self, payload: dict[str, Any], chat_id: str | None = None) -> None:
         target_chat = str(chat_id or self.config.chat_id).strip()
@@ -240,6 +241,24 @@ class TelegramNotifier:
             body["reply_markup"] = reply_markup
         return self._api_post("sendMessage", body)
 
+    def send_media(
+        self,
+        method: str,
+        field: str,
+        file_id: str,
+        chat_id: str | None = None,
+        caption: str | None = None,
+    ) -> dict[str, Any]:
+        target_chat = str(chat_id or self.config.chat_id).strip()
+        body: dict[str, Any] = {
+            "chat_id": target_chat,
+            field: file_id,
+        }
+        if caption and method not in ("sendSticker", "sendVideoNote"):
+            body["caption"] = caption[:1024]
+            body["parse_mode"] = "HTML"
+        return self._api_post(method, body)
+
     def edit_message_text(
         self,
         chat_id: str,
@@ -264,6 +283,27 @@ class TelegramNotifier:
             body["text"] = text[:200]
         try:
             self._api_post("answerCallbackQuery", body)
+        except TelegramError:
+            pass
+
+    def get_bot_username(self) -> str | None:
+        if self._bot_username:
+            return self._bot_username
+        try:
+            res = self._api_post("getMe", {})
+            if isinstance(res, dict) and res.get("username"):
+                self._bot_username = str(res["username"]).lstrip("@")
+                return self._bot_username
+        except TelegramError:
+            pass
+        return None
+
+    def set_my_commands(self, commands: list[dict[str, str]], language_code: str = "") -> None:
+        body: dict[str, Any] = {"commands": commands}
+        if language_code:
+            body["language_code"] = language_code
+        try:
+            self._api_post("setMyCommands", body)
         except TelegramError:
             pass
 
