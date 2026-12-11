@@ -18,39 +18,19 @@ RULES_PATH = PROJECT_ROOT / "rules.yaml"
 VERSION = "0.2.1"
 
 RULES_TEMPLATE = '''\
-# Правила JCufar.
+# JCufar rules
 #
-# Одно правило = одна страница поиска Куфара + ваши фильтры.
-# Как получить ссылку: откройте kufar.by, введите запрос, выставьте фильтры
-# (регион, состояние, цена и т.п.), скопируйте адрес из адресной строки браузера
-# и вставьте его в url (в кавычках).
-#
-# После правки файла перезапускать программу не нужно - изменения подхватываются сами.
-# Файл нужно сохранять в кодировке UTF-8 (Блокнот: Файл - Сохранить как - Кодировка UTF-8).
+# Example:
+# rules:
+#   - id: item-1
+#     name: "Item"
+#     query: "item"
+#     region: "Minsk"
+#     max_price_byn: 500
+#     interval_minutes: 5
+#     enabled: true
 
-rules:
-  - id: iphone13                       # короткое имя (латиница, цифры, дефис)
-    name: "iPhone 13"                  # название в отчёте
-    url: "https://www.kufar.by/l?query=iphone13"
-    max_price_byn: 1000                # не дороже, BYN (строку можно убрать)
-    # min_price_byn: 300               # не дешевле, BYN
-    # слова, при которых объявление пропускается (* = любое окончание: чехл* найдёт чехлы, чехла, чехлов)
-    exclude_words: ["чехол*", "чехл*", "стекл*", "дисплей*", "экран*", "запчаст*"]
-    interval_minutes: 10               # как часто проверять (не меньше 5)
-    enabled: true
-
-  - id: rtx3060
-    name: "RTX 3060"
-    url: "https://www.kufar.by/l?query=rtx+3060"
-    max_price_byn: 700
-    require_words: ["3060"]            # слова, которые обязаны быть в названии (все)
-    exclude_words: ["ti", "ноутбук*", "ps4", "ps5"]
-    interval_minutes: 10
-    enabled: true
-
-# Остальные поля (необязательные):
-#   include_without_price: true        # показывать объявления без цены ("договорная")
-#   include_existing_on_first_scan: false   # false = первая проверка только запоминает то, что уже есть
+rules: []
 '''
 
 
@@ -71,7 +51,7 @@ def cmd_setup() -> int:
         print(f"  rules.yaml уже существует - не трогаю: {RULES_PATH}")
     else:
         RULES_PATH.write_text(RULES_TEMPLATE, encoding="utf-8-sig")
-        print(f"  Создан rules.yaml с двумя примерами (iPhone 13 и RTX 3060): {RULES_PATH}")
+        print(f"  Создан rules.yaml: {RULES_PATH}")
     print("  Дальше: откройте rules.yaml в Блокноте, поправьте ссылки и цены под себя,")
     print("  затем запустите check.bat (проверка) и start.bat (запуск).")
     return 0
